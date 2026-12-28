@@ -1,0 +1,31 @@
+---
+- name: Automated Addition Calculation
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    number_a: 10
+    number_b: 20
+
+  tasks:
+
+    - name: Execute Python calculation
+      ansible.builtin.command:
+        argv:
+          - python3
+          - "{{ playbook_dir }}/calculate_sum.py"
+          - --a
+          - "{{ number_a | string }}"
+          - --b
+          - "{{ number_b | string }}"
+      register: calculation_output
+      changed_when: false
+
+    - name: Extract calculation result
+      ansible.builtin.set_fact:
+        calculation_result: "{{ (calculation_output.stdout | from_json).sum | int }}"
+
+    - name: Display result
+      ansible.builtin.debug:
+        msg: "Sum = {{ calculation_result }}"
