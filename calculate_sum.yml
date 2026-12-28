@@ -4,11 +4,16 @@
   connection: local
   gather_facts: false
 
-  vars:
-    number_a: 10
-    number_b: 20
-
   tasks:
+
+    - name: Validate input numbers
+      ansible.builtin.assert:
+        that:
+          - number_a is defined
+          - number_b is defined
+          - number_a | string is match('^-?[0-9]+$')
+          - number_b | string is match('^-?[0-9]+$')
+        fail_msg: "Both number_a and number_b must be integers."
 
     - name: Execute Python calculation
       ansible.builtin.command:
